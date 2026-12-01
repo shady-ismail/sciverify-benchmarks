@@ -14,6 +14,8 @@ path = [
   "corpus/baseline_py312_results.json",
   "corpus/historical_regressions_v1.py",
   "codecheck.yml",
+  "claims-to-artifact.csv",
+  "flake.lock",
   "outputs/**"
 ]
 precedence = "override"

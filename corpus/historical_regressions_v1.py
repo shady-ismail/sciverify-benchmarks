@@ -27,7 +27,6 @@ from sciverify.engine import audit_scientific_pair
 
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 HISTORICAL_REGRESSIONS: List[Dict[str, Any]] = [
@@ -392,6 +391,7 @@ def main() -> None:
     }
     canon = json.dumps(payload, sort_keys=True).encode("utf-8")
     payload["reproducibility_sha256"] = hashlib.sha256(canon).hexdigest()
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     out_path = RESULTS_DIR / "real_world_py312_evaluation.json"
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
