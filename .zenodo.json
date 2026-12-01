@@ -1,0 +1,37 @@
+{
+  "title": "SciVerify-Benchmarks: Reproducible Historical Scientific Python Bug Regression Corpus",
+  "upload_type": "dataset",
+  "description": "Reproducible historical scientific Python bug regression corpus (CC0-1.0 data, MIT harness) for evaluating deterministic verification, mutation testing, and Z3 SMT counterexample synthesis.",
+  "creators": [
+    {
+      "name": "Ismail, Shady Fouad Saber",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-3920-2333"
+    }
+  ],
+  "license": "CC0-1.0",
+  "keywords": [
+    "scientific python",
+    "benchmark corpus",
+    "regression testing",
+    "reproducible research",
+    "verification and validation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/shady-ismail/sciverify-benchmarks",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://codeberg.org/shady-ismail/sciverify-benchmarks",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:snp:7fc4d7248c4f794eeef00d7aa1e00006753ffb20",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}
