@@ -1,0 +1,16 @@
+version = 1
+SPDX-PackageName = "sciverify-benchmarks"
+SPDX-PackageSupplier = "Shady Ismail <62352623+shady-ismail@users.noreply.github.com>"
+SPDX-PackageDownloadLocation = "https://github.com/shady-ismail/sciverify-benchmarks"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Shady Ismail"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["corpus/baseline_py312_results.json", "corpus/historical_regressions_v1.py"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Shady Ismail"
+SPDX-License-Identifier = "CC0-1.0"
