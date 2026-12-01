@@ -11,3 +11,6 @@ license = {text = "CC0-1.0 AND MIT"}
 requires-python = ">=3.11"
 authors = [{name = "Shady Fouad Saber Ismail"}]
 dependencies = ["numpy>=1.24", "pytest>=7.4"]
+
+[tool.setuptools]
+packages = ["corpus"]
