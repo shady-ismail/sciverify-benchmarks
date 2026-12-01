@@ -1,0 +1,9 @@
+ecosystem,total_cases,naive_caught,sciverify_caught,sciverify_missed,sciverify_catch_pct
+astropy,4,0,3,1,75.0
+emcee,2,0,2,0,100.0
+lifelines,2,0,1,1,50.0
+numpy,1,0,1,0,100.0
+pyod,1,0,1,0,100.0
+scipy,6,1,4,2,66.7
+statsmodels,1,0,1,0,100.0
+xarray,1,0,1,0,100.0

@@ -10,7 +10,12 @@ SPDX-FileCopyrightText = "2026 Shady Ismail"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["corpus/baseline_py312_results.json", "corpus/historical_regressions_v1.py"]
+path = [
+  "corpus/baseline_py312_results.json",
+  "corpus/historical_regressions_v1.py",
+  "codecheck.yml",
+  "outputs/**"
+]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Shady Ismail"
 SPDX-License-Identifier = "CC0-1.0"

@@ -20,18 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-import astropy
-import astropy.stats
-import emcee
-import lifelines
-import lifelines.utils
 import numpy as np
-import pandas as pd
-import pyod
-import pyod.utils.utility
-import scipy
-import scipy.special
-import scipy.stats
 
 from sciverify.contracts import ScientificContract
 from sciverify.engine import audit_scientific_pair
@@ -258,6 +247,19 @@ def evaluate_track_a() -> Dict[str, Any]:
 
 
 def evaluate_track_b_wild_functions() -> Dict[str, Any]:
+    import astropy
+    import astropy.stats
+    import emcee
+    import emcee.autocorr
+    import lifelines
+    import lifelines.utils
+    import pandas as pd
+    import pyod
+    import pyod.utils.utility
+    import scipy
+    import scipy.special
+    import scipy.stats
+
     modules = [
         ("scipy.stats", scipy.stats),
         ("astropy.stats", astropy.stats),

@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: MIT
+
+name: CODECHECK v2.0 Clean-Room Reproduction
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codecheck-reproduce:
+    name: Clean-Room Track A Reproduction & SHA-256 Parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sciverify-benchmarks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned SciVerify engine commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shady-ismail/sciverify
+          ref: f169a6742cec00b26b046a4c4b9b9419388f6b75
+          path: _deps/sciverify
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned Python 3.12 dependencies and local packages
+        run: |
+          python -m pip install --no-cache-dir --require-hashes --no-deps -r .github/requirements-codecheck.txt
+          python -m pip install --no-cache-dir --no-deps --no-build-isolation -e _deps/sciverify -e .
+
+      - name: Execute clean-room CODECHECK reproduction and verify SHA-256 checksums
+        run: |
+          python3 reproduce.py --out cleanroom_outputs --check outputs/EXPECTED_CHECKSUMS.json
+          ls -lh cleanroom_outputs/
+
+      - name: Run full corpus integrity & CODECHECK v2.0 schema test suite
+        run: pytest -v
+
+      - name: Upload clean-room reproduced CODECHECK bundle artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sciverify-benchmarks-codecheck-outputs
+          path: cleanroom_outputs/
+          retention-days: 30
