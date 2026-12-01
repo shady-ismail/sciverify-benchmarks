@@ -157,6 +157,12 @@ def test_makefile_and_flake_packaging_contracts() -> None:
         flake,
     ), "sciverify-src rev must match Dockerfile pinned commit"
     assert (REPO_ROOT / "guix.scm").is_file()
+    lock_path = REPO_ROOT / "flake.lock"
+    assert lock_path.is_file(), "flake.lock must be committed for hermetic Nix reproduction"
+    lock_doc = json.loads(lock_path.read_text(encoding="utf-8"))
+    assert lock_doc.get("version") == 7
+    assert lock_doc["nodes"]["nixpkgs"]["locked"]["narHash"].startswith("sha256-")
+    assert lock_doc["nodes"]["sciverify-src"]["locked"]["narHash"].startswith("sha256-")
 
 
 def test_live_acm_ae_kick_the_tires_smoke() -> None:
