@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: MIT
+
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.py[cod]
+*$py.class
+ae_outputs
+cleanroom_outputs
+.mypy_cache
+.ruff_cache
+.DS_Store
+*.egg-info
+dist
+build

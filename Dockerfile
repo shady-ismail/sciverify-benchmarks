@@ -9,6 +9,7 @@ FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     MPLBACKEND=Agg \
+    MPLCONFIGDIR=/tmp/matplotlib \
     SOURCE_DATE_EPOCH=1796083200
 
 WORKDIR /workspace
@@ -41,4 +42,4 @@ RUN useradd --create-home --shell /bin/bash codechecker \
     && chown -R codechecker:codechecker /workspace
 USER codechecker
 
-CMD ["python3", "reproduce.py", "--out", "outputs", "--check", "outputs/EXPECTED_CHECKSUMS.json"]
+CMD ["python3", "reproduce.py", "--out", "/tmp/ae_outputs", "--check", "outputs/EXPECTED_CHECKSUMS.json"]

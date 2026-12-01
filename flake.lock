@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1767313136,
+        "narHash": "sha256-16KkgfdYqjaeRGBaYsNrhPRRENs0qzkQVUooNHtoy2w=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ac62194c3917d5f474c1a844b6fd6da2db95077d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ac62194c3917d5f474c1a844b6fd6da2db95077d",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "sciverify-src": "sciverify-src"
+      }
+    },
+    "sciverify-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796146160,
+        "narHash": "sha256-OPuzbhD7S4KM9+MzKWMehpAjcT0w51uDt5yAH7Nqc2c=",
+        "owner": "shady-ismail",
+        "repo": "sciverify",
+        "rev": "f169a6742cec00b26b046a4c4b9b9419388f6b75",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shady-ismail",
+        "repo": "sciverify",
+        "rev": "f169a6742cec00b26b046a4c4b9b9419388f6b75",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
