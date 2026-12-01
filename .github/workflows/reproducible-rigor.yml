@@ -30,7 +30,7 @@ jobs:
       - name: Install diffoscope
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq diffoscope
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -qq diffoscope
 
       - name: Deterministic Dual-Corpus Build (Path A vs Path B + clock skew) & diffoscope==0
         run: |
