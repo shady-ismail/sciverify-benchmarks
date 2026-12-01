@@ -7,6 +7,29 @@ authors:
     family-names: "Ismail"
     orcid: "https://orcid.org/0009-0005-3920-2333"
 repository-code: "https://github.com/shady-ismail/sciverify-benchmarks"
+url: "https://codeberg.org/shady-ismail/sciverify-benchmarks"
+doi: "10.5281/zenodo.24563658"
 version: "0.3.1"
 date-released: "2026-11-15"
 license: CC0-1.0
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24563658"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+  - type: doi
+    value: "10.5281/zenodo.24563659"
+    description: "Zenodo Version DOI for v0.3.1"
+  - type: swh
+    value: "swh:1:snp:7fc4d7248c4f794eeef00d7aa1e00006753ffb20"
+    description: "Software Heritage ISO/IEC 18670 persistent snapshot"
+  - type: url
+    value: "https://codeberg.org/shady-ismail/sciverify-benchmarks"
+    description: "Independent EU nonprofit Codeberg mirror"
+  - type: url
+    value: "https://keyoxide.org/E3ABE2229F8D5F79FE4BACF59C0014424ADA2A68"
+    description: "Author OpenPGP Keyoxide decentralized identity proof"
+keywords:
+  - scientific python
+  - benchmark corpus
+  - regression testing
+  - reproducible research
