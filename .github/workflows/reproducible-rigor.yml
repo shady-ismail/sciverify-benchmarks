@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: MIT
+name: Reproducible Corpus Build & Deterministic SBOM
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dual-corpus-diffoscope-sbom:
+    name: Dual-Corpus diffoscope==0 & Deterministic SBOM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install diffoscope
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq diffoscope
+
+      - name: Deterministic Dual-Corpus Build (Path A vs Path B + clock skew) & diffoscope==0
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          export TZ=UTC
+          export LC_ALL=C
+          export PYTHONHASHSEED=0
+          umask 022
+
+          PKG_VER="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          rm -rf /tmp/repro-a /tmp/repro-b
+          mkdir -p /tmp/repro-a /tmp/repro-b
+
+          git archive --format=tar HEAD | tar -x -C /tmp/repro-a
+          find /tmp/repro-a -exec touch -d "@${SOURCE_DATE_EPOCH}" {} +
+          python /tmp/repro-a/scripts/generate_deterministic_corpus_archive.py /tmp/repro-a /tmp/repro-a/dist "$PKG_VER"
+
+          sleep 2
+
+          git archive --format=tar HEAD | tar -x -C /tmp/repro-b
+          find /tmp/repro-b -exec touch -d "@${SOURCE_DATE_EPOCH}" {} +
+          python /tmp/repro-b/scripts/generate_deterministic_corpus_archive.py /tmp/repro-b /tmp/repro-b/dist "$PKG_VER"
+
+          for f in /tmp/repro-a/dist/*; do
+            base="$(basename "$f")"
+            echo "Verifying byte-for-byte determinism for $base ..."
+            cmp -s "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base" || {
+              diffoscope "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base"
+              exit 1
+            }
+            diffoscope "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base"
+            sha256sum "/tmp/repro-a/dist/$base"
+          done
