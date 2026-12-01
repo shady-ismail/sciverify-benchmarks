@@ -1,0 +1,14 @@
+metric,value
+total_wild_callables_inspected,160
+supported_single_array_callables,55
+supported_pct,34.4
+unsupported_skipped_callables,105
+unsupported_multi_arg_or_stateful,74
+unsupported_domain_constraint,31
+uncalibrated_false_positives,7
+uncalibrated_false_positive_rate_pct,12.73
+contract_declared_false_positives,1
+contract_declared_false_positive_rate_pct,1.82
+median_audit_latency_ms,0.41
+p95_audit_latency_ms,3.26
+track_b_source,archived_py312_baseline

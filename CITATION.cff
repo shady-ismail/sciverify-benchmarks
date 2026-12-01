@@ -20,7 +20,7 @@ identifiers:
     value: "10.5281/zenodo.24563659"
     description: "Zenodo Version DOI for v0.3.1"
   - type: swh
-    value: "swh:1:snp:7fc4d7248c4f794eeef00d7aa1e00006753ffb20"
+    value: "swh:1:snp:897bbc517c89790f2256f54d95a4c1c6f1d1fa51"
     description: "Software Heritage ISO/IEC 18670 persistent snapshot"
   - type: url
     value: "https://codeberg.org/shady-ismail/sciverify-benchmarks"

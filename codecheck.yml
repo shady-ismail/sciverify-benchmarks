@@ -1,0 +1,53 @@
+%YAML 1.1
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: CC0-1.0
+---
+version: https://codecheck.org.uk/spec/config/2.0/
+
+# Independent CODECHECK reproduction instructions (see CODECHECK.md):
+#   python3 reproduce.py --out outputs --check outputs/EXPECTED_CHECKSUMS.json
+# Expected result: "identical_to_recorded_baseline": true (< 5 seconds).
+#
+# Scope note on Track A vs Track B & paper.reference:
+#   - Track A outputs (table1, table2, fig1) are dynamically re-executed live
+#     against SciVerify (Z3 SMT + AST tautology + scientific mutator + 80-digit
+#     Decimal shadow) on every run.
+#   - Track B outputs (table3, fig2) are rendered by default from the archived
+#     Python 3.12 wild-library audit snapshot (corpus/baseline_py312_results.json,
+#     SHA-256 c3ca7195ca4d98cd...); optional live re-execution is available via
+#     `--run-wild` when the 7 upstream scientific libraries are installed.
+#   - paper.reference currently links the overarching Octopus methodology
+#     publication (10.57874/a74b-mt57) while reference-other links the archived
+#     SciVerify software (10.5281/zenodo.24563654) and benchmark corpus
+#     (10.5281/zenodo.24563658). Before opening a public codecheckers/register
+#     issue, paper.reference will be updated to the dedicated SciVerify full
+#     preprint DOI once minted.
+#   - Codechecker-filled fields (codechecker, report, certificate, check_time,
+#     summary) are intentionally omitted until an independent codechecker reviews.
+
+manifest:
+  - file: outputs/table1_track_a_regressions.csv
+    comment: Table 1 (Live Track A execution) — Per-case verification matrix across all 18 historical scientific Python regressions (14/18 SciVerify vs 1/18 naive unit tests)
+  - file: outputs/table2_track_a_by_family.csv
+    comment: Table 2 (Live Track A execution) — Track A detection rates aggregated across 8 scientific Python ecosystems
+  - file: outputs/table3_track_b_wild_summary.csv
+    comment: Table 3 (Archived Python 3.12 baseline by default; optional live --run-wild) — Track B wild-library scope (160 callables) and false-positive rate reduction (12.73% heuristic vs 1.82% declared contract)
+  - file: outputs/fig1_track_a_detection.pdf
+    comment: Figure 1 (Live Track A execution) — Track A historical regression detection comparison by ecosystem
+  - file: outputs/fig2_track_b_wild_audit.pdf
+    comment: Figure 2 (Archived Python 3.12 baseline by default; optional live --run-wild) — Track B scope boundaries and false-positive reduction across 7 libraries
+  - file: outputs/reproduction_report.json
+    comment: Machine-readable reproduction summary verifying 18/18 live Track A parity, explicit track_b_source provenance, and SHA-256 checksums of all regenerated CSV tables
+
+paper:
+  title: "Deterministic Verification of Scientific Claims in LLM-Generated Research Outputs: Eliminating Hallucinated Citations, Unsound Algebraic Derivations, and Dimensional Inconsistencies"
+  authors:
+    - name: Shady Ismail
+      ORCID: 0009-0005-3920-2333
+  reference: https://doi.org/10.57874/a74b-mt57
+  reference-other:
+    - https://doi.org/10.5281/zenodo.24563654
+    - https://doi.org/10.5281/zenodo.24563658
+
+source: https://github.com/shady-ismail/sciverify-benchmarks
