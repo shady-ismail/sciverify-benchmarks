@@ -11,9 +11,9 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tarfile
-import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -29,22 +29,15 @@ def _validate_cli_path(raw_path: str | Path, *, label: str = "path") -> Path:
     resolved = candidate.resolve(strict=False)
     cwd_base = Path.cwd().resolve()
     repo_base = REPO_ROOT.resolve()
-    tmp_base = Path(tempfile.gettempdir()).resolve()
-    sys_tmp_base = Path("/tmp").resolve()
-    if not (
-        resolved.is_relative_to(cwd_base)
-        or resolved.is_relative_to(repo_base)
-        or resolved.is_relative_to(tmp_base)
-        or resolved.is_relative_to(sys_tmp_base)
-    ):
+    if not (resolved.is_relative_to(cwd_base) or resolved.is_relative_to(repo_base)):
         raise ValueError(
-            f"Invalid {label}: {resolved} must be within the working directory, repository, or temp directory."
+            f"Invalid {label}: {resolved} must be within the working directory or repository."
         )
     return resolved
 
 
 def _validate_version(raw_version: str) -> str:
-    if not raw_version or "\x00" in raw_version or "/" in raw_version or "\\" in raw_version or ".." in raw_version:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", raw_version) or ".." in raw_version:
         raise ValueError(f"Invalid version string: {raw_version!r}")
     return raw_version
 
@@ -71,9 +64,13 @@ def build_deterministic_corpus(repo_root: Path, out_dir: Path, version: str, epo
     tar_buf = io.BytesIO()
     with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.PAX_FORMAT) as tf:
         for path in corpus_files:
-            rel = path.relative_to(repo_root).as_posix()
-            raw = path.read_bytes()
-            ti = tarfile.TarInfo(name=f"sciverify-benchmarks-{version}/{rel}")
+            resolved_path = path.resolve()
+            if not resolved_path.is_relative_to(repo_root):
+                raise ValueError(f"Corpus file escapes repo_root: {path}")
+            rel = resolved_path.relative_to(repo_root).as_posix()
+            raw = resolved_path.read_bytes()
+            member_name = f"sciverify-benchmarks-{version}/{rel}"
+            ti = tarfile.TarInfo(name=member_name)
             ti.size = len(raw)
             ti.mtime = epoch
             ti.uid = 0

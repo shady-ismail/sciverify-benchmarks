@@ -46,12 +46,10 @@ def _validate_cli_path(raw_path: str | Path, *, label: str = "path") -> Path:
     cwd_base = Path.cwd().resolve()
     repo_base = REPO_ROOT.resolve()
     tmp_base = Path(tempfile.gettempdir()).resolve()
-    sys_tmp_base = Path("/tmp").resolve()
     if not (
         resolved.is_relative_to(cwd_base)
         or resolved.is_relative_to(repo_base)
         or resolved.is_relative_to(tmp_base)
-        or resolved.is_relative_to(sys_tmp_base)
     ):
         raise ValueError(
             f"Invalid {label}: {resolved} must be within the working directory, repository, or temp directory."
