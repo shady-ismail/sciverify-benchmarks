@@ -15,7 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /workspace
 
 COPY .github/requirements-codecheck.txt /workspace/.github/requirements-codecheck.txt
-RUN python3 -m pip install --no-cache-dir --require-hashes --no-deps -r /workspace/.github/requirements-codecheck.txt
+RUN python3 -m pip install --no-cache-dir --only-binary :all: --require-hashes --no-deps -r /workspace/.github/requirements-codecheck.txt
 
 # Fetch exact SciVerify commit archive, verify its SHA-256 digest, and install offline without git
 RUN python3 - <<'PY'
@@ -32,11 +32,15 @@ with tarfile.open(tar_path, "r:gz") as tf:
     tf.extractall("/tmp/sciverify_src", filter="data")
 tar_path.unlink()
 PY
-RUN python3 -m pip install --no-cache-dir --no-deps --no-build-isolation /tmp/sciverify_src/sciverify-f169a6742cec00b26b046a4c4b9b9419388f6b75 \
+RUN python3 -m pip install --no-cache-dir --only-binary :all: --no-deps --no-build-isolation /tmp/sciverify_src/sciverify-f169a6742cec00b26b046a4c4b9b9419388f6b75 \
     && rm -rf /tmp/sciverify_src
 
-COPY . /workspace
-RUN python3 -m pip install --no-cache-dir --no-deps --no-build-isolation -e /workspace
+COPY pyproject.toml README.md LICENSE REUSE.toml codecheck.yml claims-to-artifact.csv ARTIFACT_EVALUATION.md CODECHECK.md Makefile flake.nix flake.lock guix.scm reproduce.py /workspace/
+COPY corpus/ /workspace/corpus/
+COPY outputs/ /workspace/outputs/
+COPY scripts/ /workspace/scripts/
+COPY tests/ /workspace/tests/
+RUN python3 -m pip install --no-cache-dir --only-binary :all: --no-deps --no-build-isolation -e .
 
 RUN useradd --create-home --shell /bin/bash codechecker \
     && chown -R codechecker:codechecker /workspace

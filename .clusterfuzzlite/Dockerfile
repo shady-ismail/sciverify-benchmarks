@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: MIT
 
 FROM gcr.io/oss-fuzz-base/base-builder-python@sha256:febf673cdf02b4bce82d4fcc62e3fefcb3a8699e120f89ed65337a7c47782daa
-COPY . $SRC/sciverify-benchmarks
+COPY pyproject.toml README.md LICENSE $SRC/sciverify-benchmarks/
+COPY corpus/ $SRC/sciverify-benchmarks/corpus/
+COPY .clusterfuzzlite/ $SRC/sciverify-benchmarks/.clusterfuzzlite/
 WORKDIR $SRC/sciverify-benchmarks
 COPY .clusterfuzzlite/build.sh $SRC/
+USER nobody

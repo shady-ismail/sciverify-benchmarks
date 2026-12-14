@@ -13,7 +13,40 @@ import json
 import os
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _validate_cli_path(raw_path: str | Path, *, label: str = "path") -> Path:
+    raw_str = str(raw_path)
+    if "\x00" in raw_str:
+        raise ValueError(f"Invalid {label}: null byte is not allowed.")
+    candidate = Path(raw_str)
+    if ".." in candidate.parts:
+        raise ValueError(f"Invalid {label}: parent traversal '..' is not allowed.")
+    resolved = candidate.resolve(strict=False)
+    cwd_base = Path.cwd().resolve()
+    repo_base = REPO_ROOT.resolve()
+    tmp_base = Path(tempfile.gettempdir()).resolve()
+    sys_tmp_base = Path("/tmp").resolve()
+    if not (
+        resolved.is_relative_to(cwd_base)
+        or resolved.is_relative_to(repo_base)
+        or resolved.is_relative_to(tmp_base)
+        or resolved.is_relative_to(sys_tmp_base)
+    ):
+        raise ValueError(
+            f"Invalid {label}: {resolved} must be within the working directory, repository, or temp directory."
+        )
+    return resolved
+
+
+def _validate_version(raw_version: str) -> str:
+    if not raw_version or "\x00" in raw_version or "/" in raw_version or "\\" in raw_version or ".." in raw_version:
+        raise ValueError(f"Invalid version string: {raw_version!r}")
+    return raw_version
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -21,10 +54,14 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def build_deterministic_corpus(repo_root: Path, out_dir: Path, version: str, epoch: int) -> None:
+    repo_root = _validate_cli_path(repo_root, label="repo_root")
+    out_dir = _validate_cli_path(out_dir, label="out_dir")
+    version = _validate_version(version)
     out_dir.mkdir(parents=True, exist_ok=True)
     corpus_files = sorted(
         p for p in repo_root.rglob("*")
         if p.is_file()
+        and p.resolve().is_relative_to(repo_root)
         and ".git" not in p.parts
         and "dist" not in p.parts
         and "__pycache__" not in p.parts
@@ -46,7 +83,9 @@ def build_deterministic_corpus(repo_root: Path, out_dir: Path, version: str, epo
             ti.mode = 0o644
             tf.addfile(ti, io.BytesIO(raw))
 
-    gz_path = out_dir / f"sciverify-benchmarks-corpus-{version}.tar.gz"
+    gz_path = (out_dir / f"sciverify-benchmarks-corpus-{version}.tar.gz").resolve(strict=False)
+    if not gz_path.is_relative_to(out_dir):
+        raise ValueError(f"Invalid archive path: {gz_path}")
     with gz_path.open("wb") as raw_fh:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, mtime=0) as gz:
             gz.write(tar_buf.getvalue())
@@ -93,7 +132,10 @@ def build_deterministic_corpus(repo_root: Path, out_dir: Path, version: str, epo
         },
         "components": components,
     }
-    (out_dir / "sbom.cdx.json").write_text(
+    sbom_path = (out_dir / "sbom.cdx.json").resolve(strict=False)
+    if not sbom_path.is_relative_to(out_dir):
+        raise ValueError(f"Invalid SBOM path: {sbom_path}")
+    sbom_path.write_text(
         json.dumps(sbom, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
 
@@ -106,7 +148,14 @@ def main(argv: list[str]) -> int:
     if epoch <= 0:
         sys.stderr.write("SOURCE_DATE_EPOCH must be set to a positive integer commit timestamp.\n")
         return 2
-    build_deterministic_corpus(Path(argv[1]), Path(argv[2]), argv[3], epoch)
+    try:
+        repo_root = _validate_cli_path(argv[1], label="repo_root")
+        out_dir = _validate_cli_path(argv[2], label="out_dir")
+        version = _validate_version(argv[3])
+    except ValueError as exc:
+        sys.stderr.write(f"{exc}\n")
+        return 2
+    build_deterministic_corpus(repo_root, out_dir, version, epoch)
     return 0
 
 

@@ -13,6 +13,7 @@ import json
 import os
 import platform
 import sys
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -32,6 +33,30 @@ from corpus.historical_regressions_v1 import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BASELINE_PATH = REPO_ROOT / "corpus" / "baseline_py312_results.json"
+
+
+def _validate_cli_path(raw_path: str | Path, *, label: str = "path") -> Path:
+    raw_str = str(raw_path)
+    if "\x00" in raw_str:
+        raise ValueError(f"Invalid {label}: null byte is not allowed.")
+    candidate = Path(raw_str)
+    if ".." in candidate.parts:
+        raise ValueError(f"Invalid {label}: parent traversal '..' is not allowed.")
+    resolved = candidate.resolve(strict=False)
+    cwd_base = Path.cwd().resolve()
+    repo_base = REPO_ROOT.resolve()
+    tmp_base = Path(tempfile.gettempdir()).resolve()
+    sys_tmp_base = Path("/tmp").resolve()
+    if not (
+        resolved.is_relative_to(cwd_base)
+        or resolved.is_relative_to(repo_base)
+        or resolved.is_relative_to(tmp_base)
+        or resolved.is_relative_to(sys_tmp_base)
+    ):
+        raise ValueError(
+            f"Invalid {label}: {resolved} must be within the working directory, repository, or temp directory."
+        )
+    return resolved
 
 
 def _sha256_file(path: Path) -> str:
@@ -193,6 +218,11 @@ def reproduce(
     write_checksums: Path | None = None,
 ) -> Dict[str, Any]:
     os.environ.setdefault("SOURCE_DATE_EPOCH", "1796083200")
+    out_dir = _validate_cli_path(out_dir, label="out_dir")
+    if check_path is not None:
+        check_path = _validate_cli_path(check_path, label="check_path")
+    if write_checksums is not None:
+        write_checksums = _validate_cli_path(write_checksums, label="write_checksums")
     out_dir.mkdir(parents=True, exist_ok=True)
     t_start = time.perf_counter()
 
@@ -392,11 +422,18 @@ def main(argv: List[str] | None = None) -> int:
         help="Write regenerated table SHA-256 checksums to the given JSON path.",
     )
     args = parser.parse_args(argv)
+    out_dir = _validate_cli_path(args.out, label="out")
+    check_path = _validate_cli_path(args.check, label="check") if args.check is not None else None
+    write_checksums = (
+        _validate_cli_path(args.write_checksums, label="write_checksums")
+        if args.write_checksums is not None
+        else None
+    )
     report = reproduce(
-        out_dir=args.out,
+        out_dir=out_dir,
         run_wild=args.run_wild,
-        check_path=args.check,
-        write_checksums=args.write_checksums,
+        check_path=check_path,
+        write_checksums=write_checksums,
     )
     print(json.dumps({
         "identical_to_recorded_baseline": report["identical_to_recorded_baseline"],
