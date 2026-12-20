@@ -8,4 +8,4 @@ COPY corpus/ $SRC/sciverify-benchmarks/corpus/
 COPY .clusterfuzzlite/ $SRC/sciverify-benchmarks/.clusterfuzzlite/
 WORKDIR $SRC/sciverify-benchmarks
 COPY .clusterfuzzlite/build.sh $SRC/
-USER nobody
+# ClusterFuzzLite compile writes /usr/lib/libFuzzingEngine.a and requires root in this ephemeral builder image; fuzzers execute in base-runner.
